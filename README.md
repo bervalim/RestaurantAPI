@@ -1,62 +1,79 @@
 # RestaurantAPI
 
-<h1>API para cadastrar clientes,restaurantes, categorias e realizar reservas</h1>
+REST API for restaurant reservations, built with Node.js, Express, TypeORM and PostgreSQL. Clients can register, log in and book a table at a restaurant. Administrators manage restaurants and categories and can see the bookings of each restaurant.
 
-<h3>Descrição da aplicação:</h3>
+## Tech stack
 
-<p>Esta API REST  é responsável por gerenciar os serviços de restaurantes. Através da aplicação, é possível realizar o cadastro de restaurantes e clientes interessados em realizar reservas em restaurantes. Além disso, é possível realizar a reserva e consultar os seus respectivos horários disponíveis no banco de dados do restaurante. Nesta API, utilizei o TYPEORM  como ORM para fazer a interação com o banco de dados, serialização de dados com ZOD, utilização de postgresql como banco de dados, json web token para gerar tokens criptografados, dotenv para proporcionar a segurança dos dados sensíveis,bcrypt js para executar o hash da senha e express-async-errors para personalizar os erros na aplicação. 
-</p>
+- Node.js and TypeScript
+- Express, with express-async-errors
+- TypeORM with PostgreSQL
+- Zod for request body validation
+- JSON Web Tokens for authentication
+- bcryptjs for password hashing
 
-<h2>Endpoints da API:</h2>
+## Features
 
-| Método | Endpoint                     | Descrição                                                  | Autenticação e Autorização               |
-| ------ | ---------------------------- | ---------------------------------------------------------- | ---------------------------------------- |
-| GET    | /clientes                    | Retorna todos os clientes cadastrados                      | Apenas administradores                   |
-| GET    | /clientes/{id}               | Retorna um cliente específico pelo ID                      | Admins e donos da conta                  |
-| POST   | /clientes                    | Cadastra um novo cliente                                   | Qualquer cliente, token não é necessário |
-| PATCH  | /clientes/{id}               | Atualiza os dados de um cliente específico                 | Admins e donos da conta                  |
-| DELETE | /clientes/{id}               | Realiza um soft delete no cliente                          | Admins e donos da conta                  |
-| POST   | /login                       | Gerar um token de autenticação                             | Qualquer cliente, token não é necessário |
-| POST   | /categories                  | Criação de uma categoria para o restaurante                | Apenas administradores                   |
-| GET    | /categories                  | Lista todos as categorias                                  | Qualque cliente,token não é necessário   |
-| GET    | /categories /{id}/restaurant | Listar todos os restaurantes que pertencem a uma categoria | Qualquer cliente,token não é necessário  |
-| POST   | /restaurant                  | Cria um restaurante                                        | Apenas administradores                   |
-| GET    | /restaurant                  | Lista todos os restaurantes                                | Qualquer cliente,token não é necessário  |
-| POST   | /bookings                    | Faz uma reserva a um restaurante                           | Qualquer cliente,token é obrigatório     |
-| GET    | /bookings/restaurant/{id}    | Lista todos as reservas de um restaurante                  | Apenas Administradores                   |
+- Client registration, login, profile update and soft delete.
+- Restaurant and category management by administrators.
+- Bookings made by authenticated clients.
+- Entity relationship diagram included (`DER.png`).
 
-## Diagrama de Entidades e Relacionamentos:
+## API endpoints
+
+| Method | Endpoint | Description | Authentication and authorization |
+|---|---|---|---|
+| POST | /clients | Register a new client | Public |
+| GET | /clients | List all clients | Admins only |
+| PATCH | /clients/:id | Update a client | Admins and the account owner |
+| DELETE | /clients/:id | Soft delete a client | Admins and the account owner |
+| POST | /login | Generate an authentication token | Public |
+| POST | /categories | Create a restaurant category | Admins only |
+| GET | /categories | List all categories | Public |
+| GET | /categories/:id/restaurant | List all restaurants in a category | Public |
+| POST | /restaurant | Create a restaurant | Admins only |
+| GET | /restaurant | List all restaurants | Public |
+| POST | /bookings | Book a table at a restaurant | Authenticated clients |
+| GET | /bookings/restaurant/:id | List all bookings of a restaurant | Admins only |
+
+## Business rules
+
+- Bookings are only accepted between 11:00 and 23:00.
+- The booking date cannot fall on a Monday.
+- A client cannot have two bookings at the same date and time.
+- Two clients cannot register with the same email.
+- Two categories cannot have the same name.
+- Two restaurants cannot be registered with the same address.
+- Client deletion is a soft delete.
+
+## Entity relationship diagram
 
 ![DER](./DER.png)
 
-<h2>Algumas Regras de negócio</h2>
+## Getting started
 
-<ul>
+Prerequisites: Node.js and a PostgreSQL database.
 
-<li>Implementei uma regra que permite reservas apenas durante um determinado horário (11h às 23h), garantindo uma experiência conveniente e segura para todos os envolvidos.</li>
-<li>Clientes não podem ser cadastrados com o mesmo e-mail </li>
-<li>Não podem ser criadas categorias com o mesmo nome</li>
-<li>Restaurantes não podem ser cadastrados com o mesmo endereço</li>
+```bash
+git clone https://github.com/bervalim/RestaurantAPI.git
+cd RestaurantAPI
+npm install
+```
 
-</ul>
+Create a `.env` file based on `.env.example`:
 
-<h2>Passos para a API rodar:</h2>
+```
+PORT=application_run_port
+DATABASE_URL=postgres://<username>:<password>@<host>:<port>/<database>
+SECRET_KEY=jwt_secret_key
+EXPIRES_IN=jwt_expires_in
+```
 
-<ul>
-<li>
-Clone o reposítório de forma local
-</li>
-<li>Utilize o comando npm install para instalar todas as dependências</li>
-<li>Utilize o comando npm run typeorm migration:run -- -d ./src/data-source para rodar as migrações </li>
-<li>Para rodar o servidor, utilize o npm run dev</li>
-</ul> 
+Run the migrations and start the server:
 
-## Contribuição
-Este projeto é open source  qualquer contribuição sempre será bem-vinda. Vamos aprender juntos e espalhar conhecimento.Peça permissão para que possas fazer os commits. 
+```bash
+npm run typeorm migration:run -- -d ./src/data-source
+npm run dev
+```
 
-## Contato:
-<h3>Alguma dúvida sobre o projeto ou deseja contribuir de algumas forma?
-</h3> 
+The server listens on the port set in `PORT`, or 3000 by default.
 
--bernardogvalim@gmail.com
--https://www.linkedin.com/in/bernardo-valim/
